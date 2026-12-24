@@ -425,7 +425,17 @@
     #notes svg { width: 58%; height: 58%; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
     #notes button:hover { background: rgba(229,195,132,.14); }
     #music button[aria-pressed="true"], #fx button[aria-pressed="true"] { background: linear-gradient(145deg, #f3d8a3, #b8914f); color: #2c080c; box-shadow: 0 0 14px rgba(243,216,163,.55); }
-    #mix { writing-mode: vertical-lr; direction: rtl; width: 22px; height: 240px; accent-color: var(--gold-leaf); cursor: pointer; }
+    #bar, #subs { display: flex; flex-direction: column; align-items: center; gap: .35rem; }
+    #bar { gap: .7rem; }
+    #subs button { width: 28px; height: 24px; border-radius: 999px; border: 1px solid rgba(229,195,132,.3); background: transparent; color: var(--gold-leaf); font-family: inherit; cursor: pointer; }
+    #slider { --len: 220px; position: relative; width: 30px; height: var(--len); }
+    #slider i { position: absolute; left: 50%; width: 7px; height: 7px; margin: -3.5px; transform: rotate(45deg); background: #6d4a2a; border: 1px solid var(--gold-leaf); pointer-events: none; }
+    #mix { -webkit-appearance: none; appearance: none; position: absolute; left: 50%; top: 50%; width: var(--len); height: 30px; margin: 0; background: transparent; transform: translate(-50%, -50%) rotate(-90deg); cursor: pointer; }
+    #mix::-webkit-slider-runnable-track { height: 3px; border-radius: 3px; background: linear-gradient(90deg, #6d4a2a, #f3d8a3); box-shadow: 0 0 8px rgba(243,216,163,.35); }
+    #mix::-moz-range-track { height: 3px; border-radius: 3px; background: linear-gradient(90deg, #6d4a2a, #f3d8a3); }
+    #mix::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; margin-top: -9.5px; border-radius: 50%; border: 2px solid #fbf3e4; background: radial-gradient(circle at 35% 35%, #fff6dc, #d9b16a 55%, #8a6430); box-shadow: 0 0 12px 3px rgba(243,216,163,.55); }
+    #mix::-moz-range-thumb { width: 18px; height: 18px; border-radius: 50%; border: 2px solid #fbf3e4; background: radial-gradient(circle at 35% 35%, #fff6dc, #d9b16a 55%, #8a6430); box-shadow: 0 0 12px 3px rgba(243,216,163,.55); }
+    #mix:focus-visible { outline: 1px dashed var(--gold-leaf); }
     #track { position: fixed; top: calc(5vh + 10px); left: 0; width: 100%; text-align: center; font-style: italic; color: var(--gold-leaf); pointer-events: none; }
     #fx { position: fixed; left: 3.8vw; bottom: calc(6.5vh + 3rem); width: min(330px, 80vw); max-height: 65vh; overflow-y: auto; padding: .9rem; background: rgba(18,3,5,.95); border: 1px solid rgba(229,195,132,.4); border-radius: 14px; }
     #fx[hidden] { display: none; }
@@ -437,7 +447,20 @@
     #magic-tree.pop #burst { animation: burst .9s ease-out; }
     @keyframes treePop { 20% { transform: scale(.92, .9); } 45% { transform: scale(1.14) rotate(-4deg); } 65% { transform: scale(1.06) rotate(3deg); } 82% { transform: rotate(-1.5deg); } }
     @keyframes burst { 0% { opacity: 1; transform: scale(.3); } 100% { opacity: 0; transform: scale(1.7) rotate(40deg); } }
-    @media (max-width: 700px) { .hero-svg { width: 80vw; margin-right: 12vw; } #music { right: 4px; } #mix { height: 180px; } #notes button { width: 34px; height: 34px; } }
+    @media (max-width: 700px) { .hero-svg { width: 80vw; margin-right: 12vw; } #music { right: 4px; } #slider { --len: 160px; } #notes button { width: 34px; height: 34px; } }
+    /* Encadré de musique compact */
+    #music { flex-direction: column; gap: .45rem; padding: .4rem; border-radius: 24px; right: 10px; backdrop-filter: blur(8px); }
+    #dock-btn { width: 32px; height: 32px; border-radius: 50%; border: 1px solid rgba(229,195,132,.45); background: transparent; color: var(--gold-leaf); font-size: 1rem; cursor: pointer; }
+    #dock { display: flex; flex-direction: column; gap: .45rem; }
+    #dock-row { display: flex; align-items: center; gap: .25rem; }
+    #music.closed #dock, #music.closed #subs { display: none; }
+    #notes { gap: .2rem; }
+    #music #notes button { width: 30px; height: 30px; border-color: transparent; }
+    #bar { gap: 0; }
+    #slider { --len: 200px; width: 26px; }
+    #subs { gap: 0; padding: 2px; border: 1px solid rgba(229,195,132,.25); border-radius: 14px; }
+    #music #subs button { width: 62px; height: 24px; border: 0; border-radius: 12px; font-size: .85rem; }
+    @media (max-height: 560px), (max-width: 700px) { #slider { --len: 150px; } #music #notes button { width: 27px; height: 27px; } }
   </style>
 </head>
 <body>
@@ -607,7 +630,7 @@
   <nav class="controls" aria-label="Contrôles de la carte">
     <div class="controls-right"><button class="ctrl-btn" id="menu-btn" type="button">✦ Menu</button><button class="ctrl-btn" id="fx-btn" type="button" aria-expanded="false">Réglages</button></div>
     <div id="fx" hidden><p>Neige (une seule à la fois)</p><div id="fx-snow"></div><p>Ciel et magie (cumulables)</p><div id="fx-sky"></div><button type="button" id="fx-off">Tout arrêter</button></div>
-    <div id="music"><div id="notes"></div><input id="mix" type="range" min="0" max="4" step="1" value="0" aria-label="Variation de la musique"></div>
+    <div id="music"><button id="dock-btn" type="button" aria-expanded="true" aria-label="Ouvrir ou fermer la musique">♫</button><div id="dock"><div id="dock-row"><div id="notes"></div><div id="bar"><div id="slider"><i style="top: calc(11px + (100% - 22px) * 0.0000)"></i><i style="top: calc(11px + (100% - 22px) * 0.1429)"></i><i style="top: calc(11px + (100% - 22px) * 0.2857)"></i><i style="top: calc(11px + (100% - 22px) * 0.4286)"></i><i style="top: calc(11px + (100% - 22px) * 0.5714)"></i><i style="top: calc(11px + (100% - 22px) * 0.7143)"></i><i style="top: calc(11px + (100% - 22px) * 0.8571)"></i><i style="top: calc(11px + (100% - 22px) * 1.0000)"></i><input id="mix" type="range" min="0" max="7" step="1" value="0" aria-label="Variation de la musique"></div></div></div><div id="subs" role="group" aria-label="Nuance"></div></div></div>
     <p id="track" aria-live="polite"></p>
     <div class="controls-right">
       <button class="ctrl-btn" id="replay-btn" type="button">Rejouer</button>
@@ -841,7 +864,7 @@
     let audioCtx = null, masterGain, echoIn, bus, schedulerTimer;
     let isMuted = false, isMusicRunning = false, currentStep = 0, nextNoteTime = 0;
     let piece = 0, preset = 0, lastChime = 0;
-    const VOL = 0.3;
+    const VOL = 0.26;
 
     // 7 compositions originales : instrument, vitesse, 4 accords (basse + nappe), 6 notes par accord (0 = silence)
     const PIECES = [
@@ -873,12 +896,26 @@
       { name: 'berceuse', cut: 500, att: 0.5, echo: 0.5, slow: 1.6, oct: -12, hold: 2.4, noBass: 1 },
       { name: 'boîte à musique', cut: 3000, att: 0.01, echo: 0.25, slow: 0.8, oct: 12, hold: 0.7, bell: 1, noPad: 1 },
       { name: 'harpe', cut: 1800, att: 0.02, echo: 0.5, slow: 0.85, oct: 0, hold: 1.2, arp: 1, noPad: 1 },
-      { name: 'rêverie', cut: 650, att: 1, echo: 1.1, slow: 1.8, oct: 0, hold: 3.5, sparse: 1 }
+      { name: 'rêverie', cut: 650, att: 1, echo: 1.1, slow: 1.8, oct: 0, hold: 3.5, sparse: 1 },
+      { name: 'murmure', cut: 420, att: 0.7, echo: 0.55, slow: 1.5, oct: -12, hold: 2.6, noBass: 1, vol: 0.75 },
+      { name: 'piano feutré', cut: 800, att: 0.06, echo: 0.35, slow: 1.15, oct: 0, hold: 1.5, vol: 0.9 },
+      { name: 'voile céleste', cut: 1100, att: 1.4, echo: 0.9, slow: 1.6, oct: 0, hold: 3, noLead: 1 }
     ];
+    const SUBS = [
+      { name: 'Normal', cut: 1, att: 1, echo: 1, slow: 1, vol: 1 },
+      { name: 'Feutré', cut: 0.7, att: 1.6, echo: 1.15, slow: 1.12, vol: 0.85 },
+      { name: 'Aérien', cut: 1.2, att: 1.2, echo: 1.4, slow: 1.3, vol: 0.8, air: 1 }
+    ];
+    let sub = 0;
+    function setting() {
+      const p = PRESETS[preset], n = SUBS[sub];
+      return { ...p, cut: p.cut * n.cut, att: Math.max(0.04, p.att * n.att), echo: Math.min(0.9, p.echo * n.echo),
+        slow: p.slow * n.slow, vol: (p.vol || 1) * n.vol, sparse: p.sparse || n.air };
+    }
     const hz = m => 440 * Math.pow(2, (m - 69) / 12);
 
     function newBus() {
-      const t = audioCtx.currentTime, p = PRESETS[preset];
+      const t = audioCtx.currentTime, p = setting();
       if (bus) {
         const old = bus;
         old.out.gain.setTargetAtTime(0, t, 0.3);
@@ -886,6 +923,7 @@
       }
       const input = audioCtx.createBiquadFilter(), out = audioCtx.createGain(), send = audioCtx.createGain();
       input.type = 'lowpass';
+      input.Q.value = 0.2;
       input.frequency.value = p.cut;
       send.gain.value = p.echo;
       out.gain.setValueAtTime(0, t);
@@ -903,7 +941,17 @@
       masterGain = audioCtx.createGain();
       masterGain.gain.value = VOL;
       const limiter = audioCtx.createDynamicsCompressor();
-      masterGain.connect(limiter);
+      limiter.threshold.value = -16;
+      limiter.knee.value = 24;
+      limiter.ratio.value = 3;
+      limiter.attack.value = 0.02;
+      limiter.release.value = 0.6;
+      const veil = audioCtx.createBiquadFilter();
+      veil.type = 'lowpass';
+      veil.frequency.value = 4200;
+      veil.Q.value = 0.3;
+      masterGain.connect(veil);
+      veil.connect(limiter);
       limiter.connect(audioCtx.destination);
 
       echoIn = audioCtx.createConvolver();
@@ -911,7 +959,11 @@
       const ir = audioCtx.createBuffer(2, len, audioCtx.sampleRate);
       for (let c = 0; c < 2; c++) {
         const d = ir.getChannelData(c);
-        for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.5);
+        let low = 0;
+        for (let i = 0; i < len; i++) {
+          low += 0.25 * (Math.random() * 2 - 1 - low);
+          d[i] = low * Math.min(1, i / (audioCtx.sampleRate * 0.03)) * Math.pow(1 - i / len, 3);
+        }
       }
       echoIn.buffer = ir;
       echoIn.connect(masterGain);
@@ -919,15 +971,26 @@
     }
 
     function note(m, time, dur, vel, att, wave = 'sine', bell) {
-      if (bell) note(m + 19, time, dur * 0.3, vel * 0.18, 0.01);
+      if (bell) note(m + 19, time, dur * 0.3, vel * 0.1, 0.04);
       const osc = audioCtx.createOscillator(), env = audioCtx.createGain();
-      osc.type = wave;
+      osc.type = wave === 'triangle' ? 'sine' : wave;
       osc.frequency.value = hz(m);
       env.gain.setValueAtTime(0, time);
       env.gain.linearRampToValueAtTime(vel, time + att);
       env.gain.exponentialRampToValueAtTime(0.0001, time + Math.max(dur, att + 0.3));
       osc.connect(env);
       env.connect(bus.input);
+      // Chaleur : une seconde voix à peine désaccordée sur les notes longues
+      if (dur > 1.5) {
+        const twin = audioCtx.createOscillator(), soft = audioCtx.createGain();
+        twin.frequency.value = hz(m);
+        twin.detune.value = wave === 'triangle' ? 1205 : 5;
+        soft.gain.value = wave === 'triangle' ? 0.08 : 0.3;
+        twin.connect(soft);
+        soft.connect(env);
+        twin.start(time);
+        twin.stop(time + Math.max(dur, att + 0.3) + 0.05);
+      }
       osc.start(time);
       osc.stop(time + Math.max(dur, att + 0.3) + 0.05);
     }
@@ -946,16 +1009,16 @@
       // Après un onglet en veille, on repart sans empiler les notes en retard
       if (nextNoteTime < audioCtx.currentTime) nextNoteTime = audioCtx.currentTime + 0.1;
       while (nextNoteTime < audioCtx.currentTime + 0.35) {
-        const song = PIECES[piece], p = PRESETS[preset], dt = song.step * p.slow;
+        const song = PIECES[piece], p = setting(), dt = song.step * p.slow;
         const pos = currentStep % 6, chord = song.chords[(currentStep - pos) / 6];
         const [bass, ...pad] = chord;
-        if (pos === 0 && !p.noBass) note(bass, nextNoteTime, dt * 6.5, 0.1, p.att);
-        if (pos === 0) pad.forEach(n => note(n, nextNoteTime, dt * 7, p.noPad ? 0.012 : 0.035, 0.9));
-        if (p.arp) note(chord[[0, 1, 2, 3, 2, 1][pos]] + 12, nextNoteTime, dt * 4, 0.07, p.att);
+        if (pos === 0 && !p.noBass) note(bass, nextNoteTime, dt * 6.5, 0.075 * p.vol, p.att);
+        if (pos === 0) pad.forEach(n => note(n, nextNoteTime, dt * 7, (p.noPad ? 0.01 : 0.028) * p.vol, 1));
+        if (p.arp) note(chord[[0, 1, 2, 3, 2, 1][pos]] + 12, nextNoteTime, dt * 4, 0.05 * p.vol, p.att);
         const m = song.lead[currentStep];
-        if (m && !(p.sparse && pos % 3)) {
+        if (m && !p.noLead && !(p.sparse && pos % 3)) {
           const soft = p.oct > 0 || song.wave === 'triangle' || p.arp;
-          note(m + p.oct, nextNoteTime, dt * 2 * p.hold, soft ? 0.065 : 0.11, p.att, p.bell ? 'sine' : song.wave, p.bell || song.bell);
+          note(m + p.oct, nextNoteTime, dt * 2 * p.hold, (soft ? 0.05 : 0.08) * p.vol, p.att, p.bell ? 'sine' : song.wave, p.bell || song.bell);
         }
         nextNoteTime += dt;
         currentStep = (currentStep + 1) % song.lead.length;
@@ -973,8 +1036,22 @@
       document.getElementById('notes').append(b);
       return b;
     });
+    const subButtons = SUBS.map((n, i) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.textContent = n.name;
+      b.title = 'Nuance ' + n.name;
+      b.onclick = () => { sub = i; changeMusic(); };
+      document.getElementById('subs').append(b);
+      return b;
+    });
+    // Sur petit écran, l'encadré commence replié
+    const dock = document.getElementById('music'), dockBtn = document.getElementById('dock-btn');
+    const openDock = open => { dock.classList.toggle('closed', !open); dockBtn.setAttribute('aria-expanded', open); };
+    dockBtn.onclick = () => openDock(dock.classList.contains('closed'));
+    openDock(window.innerWidth > 700);
     function showTrack() {
-      track.textContent = PIECES[piece].name + ', ' + PRESETS[preset].name;
+      subButtons.forEach((b, i) => b.setAttribute('aria-pressed', i === sub));
+      track.textContent = PIECES[piece].name + ', ' + PRESETS[preset].name + ' ' + SUBS[sub].name;
       noteButtons.forEach((b, i) => b.setAttribute('aria-pressed', i === piece));
     }
     function changeMusic() {
