@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Joyeux Noël, Déborah</title>
 
   <!-- Favicon SVG haute précision visible dans l'onglet Opera / Chrome / Firefox -->
@@ -461,6 +461,46 @@
     #subs { gap: 0; padding: 2px; border: 1px solid rgba(229,195,132,.25); border-radius: 14px; }
     #music #subs button { width: 62px; height: 24px; border: 0; border-radius: 12px; font-size: .85rem; }
     @media (max-height: 560px), (max-width: 700px) { #slider { --len: 150px; } #music #notes button { width: 27px; height: 27px; } }
+    /* ===== Téléphone uniquement (écran tactile) : l'ordinateur ne change pas ===== */
+    @media (pointer: coarse) and (orientation: portrait) and (max-width: 600px), (pointer: coarse) and (orientation: landscape) and (max-height: 500px) {
+      .letterbox { display: none; }
+      .editorial-note { font-size: .95rem; line-height: 1.5; }
+      .controls { bottom: calc(8px + env(safe-area-inset-bottom, 0px)); padding: 0 max(6px, env(safe-area-inset-right)) 0 max(6px, env(safe-area-inset-left)); }
+      .controls-right { display: flex; gap: 4px; }
+      .ctrl-btn { font-size: .68rem; letter-spacing: .03em; padding: .6rem .5rem; white-space: nowrap; }
+      #track { top: calc(6px + env(safe-area-inset-top, 0px)); font-size: .9rem; }
+      #fx { z-index: 5; bottom: calc(56px + env(safe-area-inset-bottom, 0px)); left: 8px; max-height: 60vh; }
+      #fx button { padding: .5rem .7rem; }
+    }
+    @media (pointer: coarse) and (orientation: portrait) and (max-width: 600px) {
+      .cinema-stage { padding: 36px 2vw 70px; }
+      .hero-svg { width: 98vw; margin: 0; max-height: 62vh; }
+      body.dock-open .cinema-stage { padding-bottom: 225px; }
+      body.dock-open .hero-svg { max-height: 46vh; }
+      body.dock-open .editorial-note { display: none; }
+      #music { top: auto; transform: none; right: 8px; bottom: calc(56px + env(safe-area-inset-bottom, 0px)); }
+      #music:not(.closed) { left: 8px; }
+      #dock-row { flex-direction: column; gap: .4rem; }
+      #notes { flex-direction: row; }
+      #music #notes button { width: 40px; height: 40px; }
+      /* la barre devient horizontale */
+      #slider { --len: 260px; transform: rotate(90deg); margin: calc((26px - var(--len)) / 2) calc((var(--len) - 26px) / 2); }
+      #subs { display: flex; flex-direction: row; }
+      #music #subs button { width: 84px; height: 32px; }
+    }
+    @media (pointer: coarse) and (orientation: landscape) and (max-height: 500px) {
+      .cinema-stage { padding: 24px 2vw 52px; }
+      .hero-svg { width: min(92vw, 150vh); max-height: 76vh; margin: 0; }
+      .editorial-note { display: none; }
+      body.dock-open .cinema-stage { padding-right: 170px; }
+      body.dock-open .hero-svg { width: 100%; }
+      #music { top: calc(50% - 22px); right: max(6px, env(safe-area-inset-right)); }
+      #notes { display: grid; grid-template-columns: 30px 30px; }
+      #music #notes button { width: 30px; height: 30px; }
+      #slider { --len: 124px; }
+      #subs { display: flex; flex-direction: row; }
+      #music #subs button { width: 46px; height: 28px; font-size: .7rem; }
+    }
   </style>
 </head>
 <body>
@@ -1046,9 +1086,29 @@
     });
     // Sur petit écran, l'encadré commence replié
     const dock = document.getElementById('music'), dockBtn = document.getElementById('dock-btn');
-    const openDock = open => { dock.classList.toggle('closed', !open); dockBtn.setAttribute('aria-expanded', open); };
+    const openDock = open => {
+      dock.classList.toggle('closed', !open);
+      dockBtn.setAttribute('aria-expanded', open);
+      document.body.classList.toggle('dock-open', open);
+    };
     dockBtn.onclick = () => openDock(dock.classList.contains('closed'));
     openDock(window.innerWidth > 700);
+
+    // Disposition du téléphone : à la verticale, le grand sapin passe au-dessus du ruban
+    const portrait = window.matchMedia('(pointer: coarse) and (orientation: portrait) and (max-width: 600px)'), landscape = window.matchMedia('(pointer: coarse) and (orientation: landscape) and (max-height: 500px)');
+    function phoneLayout() {
+      const svg = document.querySelector('.hero-svg'), tree = document.getElementById('magic-tree').parentNode;
+      svg.setAttribute('viewBox', portrait.matches ? '40 -170 880 620' : '0 0 960 450');
+      tree.setAttribute('transform', portrait.matches ? 'translate(480, -165) scale(2.3)' : 'translate(225, 26) scale(1.15)');
+      if (portrait.matches || landscape.matches) openDock(false);
+    }
+    portrait.addEventListener('change', phoneLayout);
+    landscape.addEventListener('change', phoneLayout);
+    phoneLayout();
+    // Un seul panneau ouvert à la fois sur téléphone
+    const isPhone = () => portrait.matches || landscape.matches;
+    dockBtn.addEventListener('click', () => { if (isPhone()) document.getElementById('fx').hidden = true; });
+    document.getElementById('fx-btn').addEventListener('click', () => { if (isPhone()) openDock(false); });
     function showTrack() {
       subButtons.forEach((b, i) => b.setAttribute('aria-pressed', i === sub));
       track.textContent = PIECES[piece].name + ', ' + PRESETS[preset].name + ' ' + SUBS[sub].name;
